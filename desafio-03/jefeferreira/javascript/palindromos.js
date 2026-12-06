@@ -22,4 +22,7 @@ function buscarPalindromos(inicio, fim) {
     return resultado;
 }
 
-console.log(buscarPalindromos(1, 100));
+const inicio = Number(process.argv[2]);
+const fim = Number(process.argv[3]);
+
+console.log(buscarPalindromos(inicio, fim));
