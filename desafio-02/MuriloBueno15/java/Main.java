@@ -1,14 +1,16 @@
 public class Main {
   public static void main(String[] args) {
-    for (int i = 2; i <= 10000; i++) {
-      boolean ehPrimo = true;
-      for (int j = 2; j < i; j++) {
-        if (i % j == 0) {
-          ehPrimo = false;
-          break;
+    int lim = 10000;
+    boolean[] composto = new boolean[lim + 1];
+    for (int i = 2; i * i <= lim; i++) {
+      if (!composto[i]) {
+        for (int j = i * i; j <= lim; j += i) {
+          composto[j] = true;
         }
       }
-      if (ehPrimo) {
+    }
+    for (int i = 2; i <= lim; i++) {
+      if (!composto[i]) {
         System.out.println(i);
       }
     }

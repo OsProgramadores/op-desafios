@@ -1,73 +1,46 @@
-\# Desafio 02 - Números Primos
+# Desafio 02 - Números Primos
 
-
-
-\## Objetivo
-
-
+## Objetivo
 
 Listar todos os números primos de 1 a 10.000.
 
+## Implementação
 
+O programa utiliza o algoritmo Crivo de Eratóstenes para identificar números primos de forma eficiente.
 
-\## Implementação
+A implementação utiliza um array booleano, laços de repetição e estruturas condicionais para marcar os múltiplos dos números primos como compostos.
 
+O algoritmo realiza a eliminação dos múltiplos utilizando fatores até a raiz quadrada do limite máximo.
 
+Após essa etapa, os números não marcados como compostos, a partir de 2, são exibidos no terminal.
 
-O programa utiliza laços de repetição, estruturas condicionais e o operador de resto da divisão para identificar números primos.
+## Complexidade
 
+- Complexidade de tempo: O(n log log n).
+- Complexidade de espaço: O(n).
 
+## Requisitos
 
-Também utiliza o comando `break` para interromper a busca quando um divisor é encontrado, evitando verificações desnecessárias.
+- Java 17 ou superior.
 
-
-
-\## Requisitos
-
-
-
-\- Java 17 ou superior.
-
-
-
-\## Como executar
-
-
+## Como executar
 
 Compile o programa:
 
-
-
 ```bash
-
 javac Main.java
-
 ```
-
-
 
 Execute o programa:
 
-
-
 ```bash
-
 java Main
-
 ```
 
-
-
-\## Resultado esperado
-
-
+## Resultado esperado
 
 O programa exibe os 1229 números primos existentes entre 1 e 10.000.
 
-
-
-\## Autor
-
-
+## Autor
 
 Murilo Bueno de Lima
