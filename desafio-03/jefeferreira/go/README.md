@@ -1,31 +1,31 @@
 # Desafio #3 - Números palindrômicos
-Um palíndromo é uma palavra ou expressão que pode ser lida da esquerda para a direita ou da direita para a esquerda mantendo o mesmo significado.
+Um palíndromo é uma palavra ou expressão que pode ser lida da esquerda para a direita ou da direita para a esquerda mantendo o mesmo significado
 
 ## Lógica utilizada para solucionar o desafio
 O código foi dividido em 3 funções principais
 
 ### 1. isPalindrome(n uint64) bool
-A função é responsável por verificar se um número é palíndromo. Ela recebe um número inteiro sem sinal **uint64**.
+A função é responsável por verificar se um número é palíndromo. Ela recebe um número inteiro sem sinal **uint64**
 - Convertemos o número para uma string utilizando **strconv.FormatUint()**, permitindo acessar individualmente seus caracteres
-- Utilizamos o algoritmo **two pointers** para verificar se um número é palíndromo.
-  - **Left**: ponteiro que inícia no primeiro índice 
+- Utilizamos o algoritmo **two pointers** para verificar se um número é palíndromo
+  - **Left**: ponteiro que inícia no primeiro índice
   - **Right**: ponteiro inícia no último caractere
   - Ambos ponteiros avançam em direção ao centro, comparando os caracteres até se encontrarem ou identificarem uma diferença
   - Caso todas as comparações sejam iguais, retorna **true**, se não retorna **false**
   
 
 ### 2. findPalindromes(start, end uint64) []uint64
-Função é responsável por encontrar todos os números palíndromos dentro do intervalo informado.
-- A função percorre os números do início até o fim, verificando cada um com **isPalindrome()**.
-- Quando encontra um número palíndromo, adiciona o valor ao slice result.
-- Ao final, retorna a lista de números encontrados.
+Função é responsável por encontrar todos os números palíndromos dentro do intervalo informado
+- A função percorre os números do início até o fim, verificando cada um com **isPalindrome()**
+- Quando encontra um número palíndromo, adiciona o valor ao slice result
+- Ao final, retorna a lista de números encontrados
 
 ### 3. parseNumber(value string) (uint64, error)
-Função é responsável por validar e converter os argumentos recebidos pelo terminal.
+Função é responsável por validar e converter os argumentos recebidos pelo terminal
 
-- Utiliza **strconv.ParseUint()** para converter uma string em um número inteiro sem sinal de 64 bits.
-- Também verifica se o número informado é maior que zero.
-- Caso o valor seja inválido ou igual a zero, retorna um erro.
+- Utiliza **strconv.ParseUint()** para converter uma string em um número inteiro sem sinal de 64 bits
+- Também verifica se o número informado é maior que zero
+- Caso o valor seja inválido ou igual a zero, retorna um erro
 
 ### Validações
 O programa possui algumas validações para evitar entradas inválidas:
