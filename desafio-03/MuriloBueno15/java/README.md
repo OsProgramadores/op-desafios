@@ -5,7 +5,7 @@ incluindo os próprios limites, até o máximo de 2^64 - 1 (18446744073709551615
 
 ## Como executar
 
-Requer Java .
+Requer Java 21.
 
 ```
 javac Main.java
@@ -26,8 +26,15 @@ Saídas, uma por linha:
 - `3000 3010`: 3003
 - `101 121`: 101, 111, 121
 
-Se não forem passados exatamente dois argumentos, o programa mostra a
-mensagem de uso e termina.
+## Entrada inválida
+
+O programa confere os argumentos antes de processar. Em caso de problema,
+mostra uma mensagem e termina, sem exibir erro:
+
+- quantidade de argumentos diferente de 2: mostra o modo de uso;
+- limite que não seja um inteiro positivo (texto, número negativo, zero ou
+  decimal) ou que passe de 18446744073709551615: mostra uma mensagem;
+- início maior que o fim: mostra uma mensagem.
 
 ## Como funciona
 
@@ -49,6 +56,8 @@ palíndromo espelhando-a.
 5. Os palíndromos de 20 dígitos podem ultrapassar 2^64 - 1. Antes de
    converter o texto em número, ele é comparado como texto com o `fim`
    (os dois têm 20 dígitos), e o laço para se o palíndromo já o ultrapassou.
+6. O método `ehLimiteValido` confere se cada argumento é um inteiro positivo
+   que cabe em 64 bits sem sinal.
 
 ## Observações
 
