@@ -1,0 +1,53 @@
+# Desafio #6 - Anagramas
+
+Um anagrama é uma palavra ou frase formada pela reorganização das letras de outra palavra ou frase, usando exatamente as mesmas letras e na mesma quantidade, sem adicionar nem remover nenhuma.
+
+O programa utiliza o arquivo **words.txt** para encontrar palavras que, combinadas, utilizam exatamente todas as letras da expressão original.
+
+## Lógica utilizada para solucionar o desafio
+
+### Backtracking
+A geração dos anagramas utiliza **backtracking**, uma técnica que explora diferentes possibilidades de combinação e descarta caminhos que não atendem às restrições.
+
+Para cada palavra candidata, o programa verifica:
+
+- Se a palavra possui tamanho compatível com a quantidade de letras restantes.
+- Se todas as letras da palavra estão disponíveis na expressão.
+- Se a subtração das frequências mantém uma combinação válida.
+- A recursão termina quando todas as letras da expressão são utilizadas.
+
+### Como funciona
+O algoritmo é dividido em algumas etapas:
+
+- **Leitura da entrada**: recebe os argumentos da linha de comando e os transforma em uma única expressão.
+- **Validação e normalização**: remove os espaços, converte letras minúsculas para maiúsculas e rejeita caracteres inválidos.
+- **Contagem de letras**: calcula a frequência de cada letra da expressão utilizando um array de 26 posições.
+- **Carregamento do dicionário**: lê o arquivo words.txt, normaliza as palavras, elimina duplicatas e descarta palavras que não podem ser formadas com as letras disponíveis.
+- **Ordenação**: organiza as palavras alfabeticamente.
+- **Geração dos anagramas**: utiliza recursão e backtracking para construir combinações de palavras, subtraindo as frequências das letras utilizadas em cada etapa.
+- **Exibição**: quando todas as letras são utilizadas, imprime a combinação encontrada.
+
+## Validações
+- O programa considera exclusivamente letras do alfabeto inglês (A-Z).
+- Não são aceitos acentos, números ou caracteres especiais.
+- A busca depende das palavras disponíveis no arquivo words.txt.
+- O programa pode gerar uma grande quantidade de combinações dependendo do tamanho da expressão e do conteúdo do dicionário.
+
+## Como rodar o código
+1. Ter o Go instalado.
+2. Ter o arquivo **words.txt** no diretório
+3. Executar o comando no terminal informando a expressão, se nenhuma expressão for passada o código irá gerar um erro
+
+```go
+# compilar o projeto
+go build -o anagrama anagramas.go
+
+# executando o build 
+./anagrama "barco"
+
+# palavras com espaços
+./anagrama "oi mundo"
+
+# testando expressão com 16 caracteres
+time ./anagrama "EXTRATERRESTRIAL"
+```
