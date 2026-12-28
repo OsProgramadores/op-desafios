@@ -2,10 +2,12 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -19,14 +21,17 @@ type normalizedInput struct {
 	letters string
 }
 
-/* Ponto de entrada do programa, recebe os argumentos via terminal */
+/* Ponto de entrada do programa, recebe a expressão e opcionalmente o caminho do dicionário via terminal */
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "erro de uso: informe a \"expressão\"")
+	dictPath := flag.String("dict", "words.txt", "caminho para o arquivo de dicionário")
+	flag.Parse()
+
+	if flag.NArg() < 1 {
+		fmt.Fprintln(os.Stderr, "erro de uso: informe a \"expressão\" (opcional: -dict caminho/words.txt)")
 		os.Exit(1)
 	}
 
-	expr := strings.Join(os.Args[1:], " ")
+	expr := strings.Join(flag.Args(), " ")
 
 	parsedInput, err := parseAnagramInput(expr)
 	if err != nil {
@@ -36,33 +41,33 @@ func main() {
 
 	letterBudget := countLetterFrequencies(parsedInput.letters)
 
-	candidates, err := loadCandidateWords("words.txt", letterBudget)
+	candidates, err := loadCandidateWords(*dictPath, letterBudget)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "erro ao carregar dicionário %q: %v\n", "words.txt", err)
+		fmt.Fprintf(os.Stderr, "erro ao carregar dicionário %q: %v\n", *dictPath, err)
 		os.Exit(1)
 	}
 
-	generateAnagrams(candidates, 0, letterBudget, len(parsedInput.letters), nil)
+	current := make([]string, 0, len(parsedInput.letters))
+	generateAnagrams(candidates, 0, letterBudget, len(parsedInput.letters), current)
 }
 
-/* parseAnagramInput função responsável por validar e normalizar a entrada do usuário, rejeita caracteres inválidos */
+/* parseAnagramInput valida e normaliza a entrada do usuário, convertendo para maiúsculas e rejeitando caracteres inválidos */
 func parseAnagramInput(input string) (normalizedInput, error) {
 	var normalized strings.Builder
 	var invalidChars []string
-	seenInvalid := make(map[byte]struct{})
+	seenInvalid := make(map[rune]struct{})
 
-	for i := 0; i < len(input); i++ {
-		c := input[i]
+	for _, r := range input {
 		switch {
-		case c == ' ' || c == '\t':
-		case c >= 'a' && c <= 'z':
-			normalized.WriteByte(c - 'a' + 'A')
-		case c >= 'A' && c <= 'Z':
-			normalized.WriteByte(c)
+		case r == ' ' || r == '\t':
+		case r >= 'a' && r <= 'z':
+			normalized.WriteByte(byte(r - 'a' + 'A'))
+		case r >= 'A' && r <= 'Z':
+			normalized.WriteByte(byte(r))
 		default:
-			if _, exists := seenInvalid[c]; !exists {
-				seenInvalid[c] = struct{}{}
-				invalidChars = append(invalidChars, fmt.Sprintf("%q", c))
+			if _, exists := seenInvalid[r]; !exists {
+				seenInvalid[r] = struct{}{}
+				invalidChars = append(invalidChars, fmt.Sprintf("%q", r))
 			}
 		}
 	}
@@ -79,7 +84,7 @@ func parseAnagramInput(input string) (normalizedInput, error) {
 	return normalizedInput{letters: clean}, nil
 }
 
-/* normalizeDictionaryWord função responsável por validar e normalizar cada palavra do dicionário */
+/* normalizeDictionaryWord valida e normaliza cada palavra do dicionário */
 func normalizeDictionaryWord(raw string) (string, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -87,15 +92,14 @@ func normalizeDictionaryWord(raw string) (string, error) {
 	}
 
 	var normalized strings.Builder
-	for i := 0; i < len(trimmed); i++ {
-		c := trimmed[i]
+	for i, r := range trimmed {
 		switch {
-		case c >= 'a' && c <= 'z':
-			normalized.WriteByte(c - 'a' + 'A')
-		case c >= 'A' && c <= 'Z':
-			normalized.WriteByte(c)
+		case r >= 'a' && r <= 'z':
+			normalized.WriteByte(byte(r - 'a' + 'A'))
+		case r >= 'A' && r <= 'Z':
+			normalized.WriteByte(byte(r))
 		default:
-			return "", fmt.Errorf("caractere %q fora de A-Z na posição %d", c, i)
+			return "", fmt.Errorf("caractere %q fora de A-Z na posição %d", r, i)
 		}
 	}
 
@@ -105,7 +109,7 @@ func normalizeDictionaryWord(raw string) (string, error) {
 /* countLetterFrequencies conta a frequência de cada letra */
 func countLetterFrequencies(letters string) [26]int {
 	var counts [26]int
-	for i := 0; i < len(letters); i++ {
+	for i := range len(letters) {
 		counts[letters[i]-'A']++
 	}
 	return counts
@@ -113,7 +117,7 @@ func countLetterFrequencies(letters string) [26]int {
 
 /* isSubset verifica se as frequências de wordCounts não excedem as frequências disponíveis em availableCounts */
 func isSubset(wordCounts, availableCounts [26]int) bool {
-	for i := 0; i < 26; i++ {
+	for i := range 26 {
 		if wordCounts[i] > availableCounts[i] {
 			return false
 		}
@@ -124,13 +128,13 @@ func isSubset(wordCounts, availableCounts [26]int) bool {
 /* subtractFrequencies subtrai as frequências utilizadas das disponíveis e retorna as quantidades restantes */
 func subtractFrequencies(availableCounts, usedCounts [26]int) [26]int {
 	var remaining [26]int
-	for i := 0; i < 26; i++ {
+	for i := range 26 {
 		remaining[i] = availableCounts[i] - usedCounts[i]
 	}
 	return remaining
 }
 
-/* loadWordInfo carrega o dicionário, remove palavras inválidas e duplicadas, filtra as combinações possíveis e ordena os resultados alfabeticamente */
+/* loadCandidateWords carrega o dicionário, remove palavras inválidas e duplicadas, filtra as combinações possíveis e ordena alfabeticamente */
 func loadCandidateWords(path string, availableCounts [26]int) ([]candidateWord, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -170,14 +174,14 @@ func loadCandidateWords(path string, availableCounts [26]int) ([]candidateWord, 
 		return nil, fmt.Errorf("erro de I/O na linha %d de %q: %w", lineNum, path, err)
 	}
 
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].word < entries[j].word
+	slices.SortFunc(entries, func(a, b candidateWord) int {
+		return cmp.Compare(a.word, b.word)
 	})
 
 	return entries, nil
 }
 
-/* generateAnagrams gera e imprime recursivamente as combinações de palavras que utilizam todas as letras disponíveis, utilizando backtracking */
+/* generateAnagrams gera e imprime recursivamente as combinações de palavras que utilizam todas as letras disponíveis, utilizando backtracking in-place */
 func generateAnagrams(
 	candidates []candidateWord,
 	startIdx int,
@@ -200,7 +204,8 @@ func generateAnagrams(
 		}
 
 		nextCounts := subtractFrequencies(remCounts, candidate.freqs)
-		nextCurrent := append(append([]string(nil), current...), candidate.word)
-		generateAnagrams(candidates, i, nextCounts, remLen-candidate.length, nextCurrent)
+		current = append(current, candidate.word)
+		generateAnagrams(candidates, i+1, nextCounts, remLen-candidate.length, current)
+		current = current[:len(current)-1]
 	}
 }

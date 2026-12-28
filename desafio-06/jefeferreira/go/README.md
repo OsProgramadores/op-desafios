@@ -36,23 +36,33 @@ O algoritmo é dividido em algumas etapas:
 ## Como rodar o código
 1. Ter o Go instalado.
 2. Ter o arquivo **words.txt** no diretório.
-3. Executar o comando no terminal informando a expressão, se nenhuma expressão for passada o código irá gerar um erro.
+3. Compilar o projeto e gerar o executável.
+4. Executar o programa informando a expressão e o caminho do dicionário através do parâmetro -dict.
 
-Compilar o projeto e gerar o build
+##### Compilar o projeto e gerar o build
 ```bash
 go build -o anagrama anagramas.go
 ```
 
-Executar o build
+##### Executar o build
 ```bash
-./anagrama "barco"
+./anagrama -dict words.txt "barco"
 ```
 
-Expressão com espaços
+##### Expressão com espaços
 ```bash
-./anagrama "oi mundo"
+./anagrama -dict words.txt "sol e mar"
 ```
 
-Expressão com 16 caracteres em menos de 60 segundos
+##### Expressão com 16 caracteres em menos de 60 segundos
 ```bash
-time ./anagrama "EXTRATERRESTRIAL"
+time ./anagrama -dict words.txt "EXTRATERRESTRIAL"
+```
+
+##### Utilizando um dicionário em outro diretório
+
+```bash
+./anagrama -dict caminho/para/words.txt "barco"
+```
+
+**Importante**: a ordem dos argumentos está correta: as flags (-dict) devem vir antes da expressão, pois o código utiliza o pacote flag do Go.
