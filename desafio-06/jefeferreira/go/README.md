@@ -35,19 +35,24 @@ O algoritmo é dividido em algumas etapas:
 
 ## Como rodar o código
 1. Ter o Go instalado.
-2. Ter o arquivo **words.txt** no diretório
-3. Executar o comando no terminal informando a expressão, se nenhuma expressão for passada o código irá gerar um erro
+2. Ter o arquivo **words.txt** no diretório.
+3. Executar o comando no terminal informando a expressão, se nenhuma expressão for passada o código irá gerar um erro.
 
-```go
-# compilar o projeto
+Compilar o projeto e gerar o build
+```bash
 go build -o anagrama anagramas.go
-
-# executando o build 
-./anagrama "barco"
-
-# palavras com espaços
-./anagrama "oi mundo"
-
-# testando expressão com 16 caracteres
-time ./anagrama "EXTRATERRESTRIAL"
 ```
+
+Executar o build
+```bash
+./anagrama "barco"
+```
+
+Expressão com espaços
+```bash
+./anagrama "oi mundo"
+```
+
+Expressão com 16 caracteres em menos de 60 segundos
+```bash
+time ./anagrama "EXTRATERRESTRIAL"
