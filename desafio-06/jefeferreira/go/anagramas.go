@@ -2,12 +2,11 @@ package main
 
 import (
 	"bufio"
-	"cmp"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
-	"slices"
+	"sort"
 	"strings"
 )
 
@@ -109,7 +108,7 @@ func normalizeDictionaryWord(raw string) (string, error) {
 /* countLetterFrequencies conta a frequência de cada letra */
 func countLetterFrequencies(letters string) [26]int {
 	var counts [26]int
-	for i := range len(letters) {
+	for i := 0; i < len(letters); i++ {
 		counts[letters[i]-'A']++
 	}
 	return counts
@@ -117,7 +116,7 @@ func countLetterFrequencies(letters string) [26]int {
 
 /* isSubset verifica se as frequências de wordCounts não excedem as frequências disponíveis em availableCounts */
 func isSubset(wordCounts, availableCounts [26]int) bool {
-	for i := range 26 {
+	for i := 0; i < 26; i++ {
 		if wordCounts[i] > availableCounts[i] {
 			return false
 		}
@@ -128,7 +127,7 @@ func isSubset(wordCounts, availableCounts [26]int) bool {
 /* subtractFrequencies subtrai as frequências utilizadas das disponíveis e retorna as quantidades restantes */
 func subtractFrequencies(availableCounts, usedCounts [26]int) [26]int {
 	var remaining [26]int
-	for i := range 26 {
+	for i := 0; i < 26; i++ {
 		remaining[i] = availableCounts[i] - usedCounts[i]
 	}
 	return remaining
@@ -174,8 +173,8 @@ func loadCandidateWords(path string, availableCounts [26]int) ([]candidateWord, 
 		return nil, fmt.Errorf("erro de I/O na linha %d de %q: %w", lineNum, path, err)
 	}
 
-	slices.SortFunc(entries, func(a, b candidateWord) int {
-		return cmp.Compare(a.word, b.word)
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].word < entries[j].word
 	})
 
 	return entries, nil
